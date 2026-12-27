@@ -429,8 +429,41 @@ def synthesize(text, voice):
     return decode(mp3, av, io, np)
 
 
+def synth_stream(text, voice):
+    """Yield speech from Microsoft's natural voice as it arrives, in small pieces."""
+    import av
+    import edge_tts
+
+    codec = av.CodecContext.create("mp3", "r")
+    resampler = av.AudioResampler(format="s16", layout="mono", rate=VOICE_RATE)
+
+    def pieces(frames):
+        for frame in frames:
+            for out in resampler.resample(frame):
+                yield out.to_ndarray()[0]
+
+    def decoded(packet):
+        try:
+            return list(codec.decode(packet))
+        except av.error.InvalidDataError:     # a tag or header, not sound: skip it
+            return []
+
+    for part in edge_tts.Communicate(text, voice).stream_sync():
+        if part["type"] != "audio":
+            continue
+        for packet in codec.parse(part["data"]):
+            yield from pieces(decoded(packet))
+    for packet in codec.parse(None):
+        yield from pieces(decoded(packet))
+    yield from pieces(decoded(None))
+    yield from pieces([None])
+
+
 class Voice:
-    """Speaks sentences one after another, making the next while one plays."""
+    """Speaks sentences in order, starting each as soon as its first audio arrives
+    and fetching the next sentence while the current one plays."""
+
+    PREBUFFER = 0.3        # seconds of audio to hold back, so network jitter doesn't crackle
 
     def __init__(self, voice, debug=False):
         self.voice = voice
@@ -455,43 +488,78 @@ class Voice:
     def _prepare(self):
         while True:
             text = self.text.get()
-            sound = None
-            if self.voice != "windows" and self.failures < 2:
+            if self.voice == "windows" or self.failures >= 2:
+                self.audio.put(text)
+            else:
+                chunks = queue.Queue()
+                self.audio.put(chunks)           # playback starts on the first chunk
+                started = time.monotonic()
+                count = 0
                 try:
-                    started = time.monotonic()
-                    sound = synthesize(text, self.voice)
+                    for piece in synth_stream(text, self.voice):
+                        if count == 0 and self.debug:
+                            print(f"[voice: first audio after {time.monotonic() - started:.1f}s]")
+                        count += len(piece)
+                        chunks.put(piece)
                     self.failures = 0
-                    if self.debug:
-                        print(f"[voice: made {len(sound) / VOICE_RATE:.1f}s of speech "
-                              f"in {time.monotonic() - started:.1f}s]")
                 except ImportError:
                     self.failures = 99
                     print("[for the natural voice, run: pip install edge-tts]")
                 except Exception as error:
                     self.failures += 1
                     print(f"[natural voice failed, using the built-in one: {error}]")
-            self.audio.put(text if sound is None else sound)
+                if count == 0:
+                    if self.failures == 0:
+                        self.failures = 1        # an empty answer counts as a failure too
+                    chunks.put(text)             # nothing arrived: say it the old way
+                chunks.put(None)
             self.text.task_done()
 
     def _play(self):
+        import numpy as np
+
         while True:
             item = self.audio.get()
             try:
                 if isinstance(item, str):
                     speak(item)
                 else:
-                    import numpy as np
-                    import sounddevice
-
-                    if time.monotonic() - self.last_end > IDLE:
-                        rest = np.zeros(int(LEAD_SILENCE * VOICE_RATE), dtype=item.dtype)
-                        item = np.concatenate([rest, item])
-                    sounddevice.play(item, VOICE_RATE, blocking=True)
+                    self._play_stream(item, np)
             except Exception as error:
                 print(f"[couldn't speak: {error}]")
             finally:
                 self.last_end = time.monotonic()
                 self.audio.task_done()
+
+    def _play_stream(self, chunks, np):
+        import sounddevice
+
+        held, size, output = [], 0, None
+        if time.monotonic() - self.last_end > IDLE:
+            held.append(np.zeros(int(LEAD_SILENCE * VOICE_RATE), dtype=np.int16))
+        try:
+            while True:
+                piece = chunks.get()
+                if isinstance(piece, str):       # fallback to the built-in voice
+                    speak(piece)
+                    continue
+                if piece is not None:
+                    held.append(piece)
+                    size += len(piece)
+                if output is None and (piece is None or size >= self.PREBUFFER * VOICE_RATE):
+                    output = sounddevice.OutputStream(
+                        samplerate=VOICE_RATE, channels=1, dtype="int16")
+                    output.start()
+                if output is not None:
+                    for part in held:
+                        output.write(part.reshape(-1, 1))
+                    held = []
+                if piece is None:
+                    break
+        finally:
+            if output is not None:
+                output.stop()
+                output.close()
 
 
 class NoVoice:
