@@ -1,0 +1,537 @@
+{
+  "interactionModel": {
+    "languageModel": {
+      "invocationName": "hey claude",
+      "intents": [
+        {
+          "name": "AMAZON.CancelIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.HelpIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.StopIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.NavigateHomeIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.FallbackIntent",
+          "samples": []
+        },
+        {
+          "name": "GoOn",
+          "samples": [
+            "go on",
+            "continue",
+            "keep going",
+            "go ahead",
+            "are you done",
+            "ready"
+          ]
+        },
+        {
+          "name": "NewChat",
+          "samples": [
+            "new chat",
+            "start a new chat"
+          ]
+        },
+        {
+          "name": "Ask",
+          "slots": [
+            {
+              "name": "question",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "question {question}",
+            "my question is {question}"
+          ]
+        },
+        {
+          "name": "Ask_what",
+          "slots": [
+            {
+              "name": "question",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "what {question}"
+          ]
+        },
+        {
+          "name": "Ask_what_s",
+          "slots": [
+            {
+              "name": "question",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "what's {question}"
+          ]
+        },
+        {
+          "name": "Ask_who",
+          "slots": [
+            {
+              "name": "question",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "who {question}"
+          ]
+        },
+        {
+          "name": "Ask_who_s",
+          "slots": [
+            {
+              "name": "question",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "who's {question}"
+          ]
+        },
+        {
+          "name": "Ask_when",
+          "slots": [
+            {
+              "name": "question",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "when {question}"
+          ]
+        },
+        {
+          "name": "Ask_where",
+          "slots": [
+            {
+              "name": "question",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "where {question}"
+          ]
+        },
+        {
+          "name": "Ask_where_s",
+          "slots": [
+            {
+              "name": "question",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "where's {question}"
+          ]
+        },
+        {
+          "name": "Ask_why",
+          "slots": [
+            {
+              "name": "question",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "why {question}"
+          ]
+        },
+        {
+          "name": "Ask_how",
+          "slots": [
+            {
+              "name": "question",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "how {question}"
+          ]
+        },
+        {
+          "name": "Ask_how_s",
+          "slots": [
+            {
+              "name": "question",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "how's {question}"
+          ]
+        },
+        {
+          "name": "Ask_which",
+          "slots": [
+            {
+              "name": "question",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "which {question}"
+          ]
+        },
+        {
+          "name": "Ask_is",
+          "slots": [
+            {
+              "name": "question",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "is {question}"
+          ]
+        },
+        {
+          "name": "Ask_are",
+          "slots": [
+            {
+              "name": "question",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "are {question}"
+          ]
+        },
+        {
+          "name": "Ask_am",
+          "slots": [
+            {
+              "name": "question",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "am {question}"
+          ]
+        },
+        {
+          "name": "Ask_was",
+          "slots": [
+            {
+              "name": "question",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "was {question}"
+          ]
+        },
+        {
+          "name": "Ask_were",
+          "slots": [
+            {
+              "name": "question",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "were {question}"
+          ]
+        },
+        {
+          "name": "Ask_do",
+          "slots": [
+            {
+              "name": "question",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "do {question}"
+          ]
+        },
+        {
+          "name": "Ask_does",
+          "slots": [
+            {
+              "name": "question",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "does {question}"
+          ]
+        },
+        {
+          "name": "Ask_did",
+          "slots": [
+            {
+              "name": "question",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "did {question}"
+          ]
+        },
+        {
+          "name": "Ask_can",
+          "slots": [
+            {
+              "name": "question",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "can {question}"
+          ]
+        },
+        {
+          "name": "Ask_could",
+          "slots": [
+            {
+              "name": "question",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "could {question}"
+          ]
+        },
+        {
+          "name": "Ask_should",
+          "slots": [
+            {
+              "name": "question",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "should {question}"
+          ]
+        },
+        {
+          "name": "Ask_would",
+          "slots": [
+            {
+              "name": "question",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "would {question}"
+          ]
+        },
+        {
+          "name": "Ask_will",
+          "slots": [
+            {
+              "name": "question",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "will {question}"
+          ]
+        },
+        {
+          "name": "Ask_if",
+          "slots": [
+            {
+              "name": "question",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "if {question}"
+          ]
+        },
+        {
+          "name": "Ask_tell_me",
+          "slots": [
+            {
+              "name": "question",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "tell me {question}"
+          ]
+        },
+        {
+          "name": "Ask_give_me",
+          "slots": [
+            {
+              "name": "question",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "give me {question}"
+          ]
+        },
+        {
+          "name": "Ask_explain",
+          "slots": [
+            {
+              "name": "question",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "explain {question}"
+          ]
+        },
+        {
+          "name": "Ask_write",
+          "slots": [
+            {
+              "name": "question",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "write {question}"
+          ]
+        },
+        {
+          "name": "Ask_help_me",
+          "slots": [
+            {
+              "name": "question",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "help me {question}"
+          ]
+        },
+        {
+          "name": "Ask_i",
+          "slots": [
+            {
+              "name": "question",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "i {question}"
+          ]
+        },
+        {
+          "name": "Ask_i_m",
+          "slots": [
+            {
+              "name": "question",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "i'm {question}"
+          ]
+        },
+        {
+          "name": "Ask_let_s",
+          "slots": [
+            {
+              "name": "question",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "let's {question}"
+          ]
+        },
+        {
+          "name": "Ask_make",
+          "slots": [
+            {
+              "name": "question",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "make {question}"
+          ]
+        },
+        {
+          "name": "Ask_find",
+          "slots": [
+            {
+              "name": "question",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "find {question}"
+          ]
+        },
+        {
+          "name": "Ask_search_for",
+          "slots": [
+            {
+              "name": "question",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "search for {question}"
+          ]
+        },
+        {
+          "name": "Ask_say",
+          "slots": [
+            {
+              "name": "question",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "say {question}"
+          ]
+        }
+      ],
+      "types": []
+    },
+    "dialog": {
+      "delegationStrategy": "SKILL_RESPONSE",
+      "intents": [
+        {
+          "name": "Ask",
+          "confirmationRequired": false,
+          "prompts": {},
+          "slots": [
+            {
+              "name": "question",
+              "type": "AMAZON.SearchQuery",
+              "confirmationRequired": false,
+              "elicitationRequired": true,
+              "prompts": {
+                "elicitation": "Elicit.Slot.question"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "prompts": [
+      {
+        "id": "Elicit.Slot.question",
+        "variations": [
+          {
+            "type": "PlainText",
+            "value": "What do you want to know?"
+          }
+        ]
+      }
+    ]
+  }
+}

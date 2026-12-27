@@ -5,13 +5,17 @@ Say "Hey Claude, what's the tallest mountain in Canada?" in one breath, or say
 
   python hey_claude.py                    answers with Claude, through Claude Code
   python hey_claude.py --local llama3.2   answers with a local Ollama model
+  python hey_claude.py --alexa            talk through an Amazon Echo instead
   python hey_claude.py --text             type instead of talking (for testing)
   python hey_claude.py --devices          list microphones
 
 After "Hey Claude" you can also say "new chat" or "goodbye".
 
 Speech is recognised on this computer. Audio is never saved or uploaded; only
-the text of a question that follows "Hey Claude" goes to Claude.
+the text of a question that follows "Hey Claude" goes to Claude. The natural voice
+is made by Microsoft's online service, so the text of each answer goes there; use
+--voice windows to keep that on this computer. With --alexa, Amazon hears the
+question and speaks the answer.
 """
 import argparse
 import base64
@@ -35,6 +39,8 @@ MAX_SECONDS = 25           # longest sentence
 MIN_SPEECH = 0.25          # ignore clicks shorter than this
 QUESTION_WAIT = 8          # seconds to wait for a question after the beep
 ANSWER_TIMEOUT = 180
+CLAUDE_MODEL = "claude-sonnet-5-6"
+VOICE = "en-US-AndrewMultilingualNeural"
 
 STYLE = (
     "You are a voice assistant and your reply is read out loud. "
@@ -245,9 +251,48 @@ class LocalBrain:
         return answer
 
 
+def speak_natural(text, voice):
+    """Read text aloud with one of Microsoft's natural online voices."""
+    import io
+
+    import av
+    import edge_tts
+    import numpy as np
+    import sounddevice
+
+    mp3 = b"".join(part["data"] for part in edge_tts.Communicate(text, voice).stream_sync()
+                   if part["type"] == "audio")
+    sounddevice.play(decode(mp3, av, io, np), 24000, blocking=True)
+
+
+def decode(mp3, av, io, np):
+    """Turn MP3 bytes into 24 kHz mono samples."""
+    resampler = av.AudioResampler(format="s16", layout="mono", rate=24000)
+    pieces = []
+    with av.open(io.BytesIO(mp3)) as sound:
+        for frame in sound.decode(audio=0):
+            pieces += [f.to_ndarray()[0] for f in resampler.resample(frame)]
+    pieces += [f.to_ndarray()[0] for f in resampler.resample(None)]
+    return np.concatenate(pieces)
+
+
+def make_speaker(voice):
+    """Return a function that speaks, using the built-in voice if the other fails."""
+    def say(text):
+        text = re.sub(r"[*_`#]", "", text)
+        if voice != "windows":
+            try:
+                return speak_natural(text, voice)
+            except ImportError:
+                print("[for the natural voice, run: pip install edge-tts]")
+            except Exception as error:
+                print(f"[natural voice failed, using the built-in one: {error}]")
+        speak(text)
+    return say
+
+
 def speak(text):
     """Read text aloud with the computer's own voice."""
-    text = re.sub(r"[*_`#]", "", text)
     if sys.platform == "win32":
         # Base64 keeps accents and symbols intact whatever the console's encoding.
         script = (
@@ -313,7 +358,7 @@ def run_text(brain):
             return
 
 
-def run_voice(brain, ears, say=speak, ding=beep):
+def run_voice(brain, ears, say, ding=beep):
     print('Ready. Say "Hey Claude". Ctrl+C quits.\n')
     while True:
         question = after_wake(ears.listen())
@@ -336,7 +381,14 @@ def run_voice(brain, ears, say=speak, ding=beep):
 def main():
     parser = argparse.ArgumentParser(description="Hands-free voice assistant.")
     parser.add_argument("--local", metavar="MODEL", help="use this Ollama model")
-    parser.add_argument("--model", help="Claude model, such as haiku or sonnet")
+    parser.add_argument("--model", default=CLAUDE_MODEL,
+                        help=f"Claude model (default {CLAUDE_MODEL})")
+    parser.add_argument("--voice", default=VOICE,
+                        help=f"voice name (default {VOICE}), or windows for the "
+                             "built-in one. `edge-tts --list-voices` lists them")
+    parser.add_argument("--alexa", action="store_true", help="talk through an Echo")
+    parser.add_argument("--alexa-voice", default="Matthew",
+                        help="Matthew (default), Joanna, or alexa for its own voice")
     parser.add_argument("--whisper", default="base.en",
                         help="speech model: tiny.en, base.en (default), small.en, "
                              "or base for other languages")
@@ -355,8 +407,12 @@ def main():
     try:
         if args.text:
             run_text(brain)
+        elif args.alexa:
+            import alexa_bridge
+            alexa_bridge.run(brain, args.alexa_voice)
         else:
-            run_voice(brain, Ears(args.whisper, args.mic, args.sensitivity))
+            run_voice(brain, Ears(args.whisper, args.mic, args.sensitivity),
+                      make_speaker(args.voice))
     except KeyboardInterrupt:
         print("\nBye.")
 
