@@ -37,7 +37,7 @@ class Assistant:
         self.brain = h.ClaudeBrain(h.CLAUDE_MODEL)
         self.ears = h.Ears("base.en", None, 3.0)
         self.ears.mute()
-        self.voice = h.Voice(h.VOICE)
+        self.voice = h.Voice("windows", debug=True)   # instant; the menu can switch to the natural one
         self.on_state("off")
 
     def toggle(self):
@@ -110,6 +110,11 @@ def main():
     def wake(icon, item):
         assistant.need_wake = not assistant.need_wake
 
+    def natural(icon, item):
+        v = assistant.voice
+        v.failures = 0
+        v.voice = "windows" if v.voice != "windows" else h.VOICE
+
     def quit_(icon, item):
         assistant.quit = True
         icon.stop()
@@ -118,6 +123,9 @@ def main():
         pystray.MenuItem("Turn on / off", toggle, default=True),
         pystray.MenuItem('Need "Hey Claude" first', wake,
                          checked=lambda item: assistant.need_wake),
+        pystray.MenuItem("Natural voice (sounds better, slower)", natural,
+                         checked=lambda item: bool(assistant.voice)
+                         and assistant.voice.voice != "windows"),
         pystray.MenuItem("Quit", quit_))
 
     def start(icon):
