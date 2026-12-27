@@ -1,2 +1,1 @@
-{"message": "Add Alexa bridge, natural voice and auto-commit helper",
- "files": ["hey_claude.py", "alexa_bridge.py", "alexa_skill.json", "Start Alexa Claude.bat", "auto_commit.py", "Start Auto Commit.bat"]}
+{"message": "Faster, steadier Hey Claude: persistent Claude session, speak sentence by sentence, timing and --debug", "files": ["hey_claude.py"]}
