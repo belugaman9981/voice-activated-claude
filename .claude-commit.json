@@ -1,1 +1,1 @@
-{"message": "Faster, steadier Hey Claude: persistent Claude session, speak sentence by sentence, timing and --debug", "files": ["hey_claude.py"]}
+{"message": "Lighter default voice and voice timing in --debug", "files": ["hey_claude.py"]}

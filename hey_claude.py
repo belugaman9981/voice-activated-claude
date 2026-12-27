@@ -45,7 +45,7 @@ MIN_SPEECH = 0.25          # ignore clicks shorter than this
 QUESTION_WAIT = 8          # seconds to wait for a question after the beep
 ANSWER_TIMEOUT = 180
 CLAUDE_MODEL = "claude-sonnet-5-6"
-VOICE = "en-US-AndrewMultilingualNeural"
+VOICE = "en-US-AndrewNeural"
 VOICE_RATE = 24000
 LEAD_SILENCE = 0.5         # Bluetooth speakers clip the start of a sound after a rest
 IDLE = 3.0                 # seconds of quiet that count as a rest
@@ -432,8 +432,9 @@ def synthesize(text, voice):
 class Voice:
     """Speaks sentences one after another, making the next while one plays."""
 
-    def __init__(self, voice):
+    def __init__(self, voice, debug=False):
         self.voice = voice
+        self.debug = debug
         self.failures = 0
         self.last_end = 0.0
         self.text = queue.Queue()
@@ -457,8 +458,12 @@ class Voice:
             sound = None
             if self.voice != "windows" and self.failures < 2:
                 try:
+                    started = time.monotonic()
                     sound = synthesize(text, self.voice)
                     self.failures = 0
+                    if self.debug:
+                        print(f"[voice: made {len(sound) / VOICE_RATE:.1f}s of speech "
+                              f"in {time.monotonic() - started:.1f}s]")
                 except ImportError:
                     self.failures = 99
                     print("[for the natural voice, run: pip install edge-tts]")
@@ -618,7 +623,7 @@ def main():
             alexa_bridge.run(brain, args.alexa_voice)
         else:
             ears = Ears(args.whisper, args.mic, args.sensitivity, args.debug)
-            run_voice(brain, ears, Voice(args.voice))
+            run_voice(brain, ears, Voice(args.voice, args.debug))
     except KeyboardInterrupt:
         print("\nBye.")
 
